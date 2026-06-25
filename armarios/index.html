@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+
+    <title>Catálogo de Armários | Ribeiro Móveis</title>
+
+    <meta name="description" content="Catálogo de armários da Ribeiro Móveis e Colchões. Veja fotos, cores e preços. Frete e montagem grátis em São José dos Campos.">
+    <meta name="robots" content="index, follow">
+
+    <!-- ============================================================
+         COMPARTILHAMENTO (cartão bonito no WhatsApp / Instagram / Facebook)
+         A imagem vem do Supabase (URL fixa), então funciona em qualquer
+         domínio onde você publicar — não precisa editar nada.
+         ============================================================ -->
+    <meta property="og:title" content="Armários | Ribeiro Móveis e Colchões">
+    <meta property="og:description" content="Veja todos os nossos armários: fotos, cores e preços. Frete e montagem grátis!">
+    <meta property="og:image" content="https://mkiyniykdlqllesnnxbn.supabase.co/storage/v1/object/public/produtos/-OncPh2_Ksfg1nzl-5O7/0.jpg">
+    <meta property="og:image:alt" content="Armário da Ribeiro Móveis">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:site_name" content="Ribeiro Móveis e Colchões">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Armários | Ribeiro Móveis e Colchões">
+    <meta name="twitter:description" content="Veja todos os nossos armários: fotos, cores e preços.">
+    <meta name="twitter:image" content="https://mkiyniykdlqllesnnxbn.supabase.co/storage/v1/object/public/produtos/-OncPh2_Ksfg1nzl-5O7/0.jpg">
+
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Armários Ribeiro">
+
+    <link rel="icon" type="image/png" sizes="32x32" href="imagens/logo-header.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="imagens/logo-header.png">
+
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <a href="#" class="logo" onclick="window.scrollTo({top:0,behavior:'smooth'}); return false;">
+                <img src="imagens/logo-header.png" alt="Ribeiro Móveis" class="logo-header-img" onerror="this.style.display='none'">
+            </a>
+        </div>
+    </header>
+
+    <main>
+        <!-- Título do catálogo -->
+        <section class="catalogo-hero">
+            <div class="container">
+                <h1>Armários</h1>
+                <div class="gold-divider">
+                    <div class="line"></div>
+                    <span>✦</span>
+                    <div class="line"></div>
+                </div>
+                <p class="subtitulo">Fotos, cores e preços</p>
+            </div>
+        </section>
+
+        <!-- Grade de armários -->
+        <section class="catalogo">
+            <div class="container">
+                <div class="produtos-grid" id="produtosGrid"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-logo">
+                <img src="imagens/logo-ribeiro.png" alt="Ribeiro" onerror="this.style.display='none'">
+            </div>
+            <div class="footer-divider">
+                <div class="line"></div>
+                <span>✦</span>
+                <div class="line"></div>
+            </div>
+            <p class="footer-bottom">&copy; Ribeiro Móveis e Colchões.</p>
+        </div>
+    </footer>
+
+    <!-- Lightbox: só as fotos, em tela cheia -->
+    <div id="lightbox" class="lightbox">
+        <button class="lightbox-close" onclick="fecharLightbox()" aria-label="Fechar">
+            <i class="fas fa-times"></i>
+        </button>
+        <button class="lightbox-nav prev" onclick="lightboxNav(-1)" aria-label="Anterior">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <img id="lightboxImg" src="" alt="Foto do armário">
+        <button class="lightbox-nav next" onclick="lightboxNav(1)" aria-label="Próxima">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+        <div class="lightbox-contador" id="lightboxContador"></div>
+    </div>
+
+    <script src="js/supabase-config.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+
+    <title>Enviar Catálogos | Ribeiro Móveis (uso interno)</title>
+
+    <!-- App de uso interno da funcionária: não precisa aparecer no Google -->
+    <meta name="robots" content="noindex, nofollow">
+
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Enviar Catálogos">
+    <meta name="theme-color" content="#5D1A1A">
+
+    <link rel="icon" type="image/png" sizes="32x32" href="../imagens/logo-header.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../imagens/logo-header.png">
+
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --vinho: #5D1A1A;
+            --vinho-escuro: #3D0F0F;
+            --dourado: #D4AF37;
+            --branco: #FFFFFF;
+            --whats: #25D366;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Lato', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(160deg, var(--vinho) 0%, var(--vinho-escuro) 100%);
+            color: var(--branco);
+            display: flex;
+            justify-content: center;
+            padding: 34px 18px 50px;
+            -webkit-font-smoothing: antialiased;
+        }
+        .wrap { width: 100%; max-width: 470px; }
+
+        .topo { text-align: center; margin-bottom: 8px; }
+        .logo {
+            width: 130px; max-width: 45%;
+            margin: 0 auto 6px;
+            filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.35));
+        }
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4rem; font-weight: 700;
+        }
+        .topo p { color: rgba(255,255,255,0.7); font-size: 0.9rem; margin-top: 2px; }
+
+        .instrucao {
+            background: rgba(212, 175, 55, 0.12);
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 0.88rem;
+            color: rgba(255,255,255,0.9);
+            margin: 18px 0 22px;
+            display: flex; gap: 10px; align-items: flex-start;
+        }
+        .instrucao i { color: var(--dourado); margin-top: 3px; }
+
+        .secao-label {
+            font-size: 0.75rem; letter-spacing: 1.5px; text-transform: uppercase;
+            color: var(--dourado); margin: 4px 4px 12px;
+        }
+
+        /* Card de cada item */
+        .item {
+            display: flex; align-items: center; gap: 12px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 14px;
+            padding: 12px 12px 12px 14px;
+            margin-bottom: 14px;
+        }
+        .item .ico {
+            width: 42px; height: 42px; flex-shrink: 0;
+            border-radius: 10px;
+            background: var(--dourado); color: var(--vinho-escuro);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.15rem;
+        }
+        .item .nome { flex: 1; }
+        .item .nome b { display: block; font-size: 1.02rem; }
+        .item .nome small { color: rgba(255,255,255,0.6); font-size: 0.78rem; }
+
+        .acoes { display: flex; gap: 8px; }
+        .btn {
+            border: none; cursor: pointer;
+            border-radius: 10px;
+            font-family: inherit; font-weight: 700;
+            display: inline-flex; align-items: center; gap: 7px;
+            text-decoration: none;
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+        .btn:active { transform: scale(0.96); }
+        .btn-whats {
+            background: var(--whats); color: #fff;
+            padding: 11px 16px; font-size: 0.92rem;
+        }
+        .btn-whats:hover { filter: brightness(1.07); }
+        .btn-icon {
+            background: rgba(255,255,255,0.12); color: var(--branco);
+            width: 42px; height: 42px; justify-content: center; font-size: 0.95rem;
+        }
+        .btn-icon:hover { background: rgba(255,255,255,0.22); }
+
+        /* Em telas pequenas, empilha as ações pra não cortar */
+        @media (max-width: 380px) {
+            .item { flex-wrap: wrap; }
+            .acoes { width: 100%; }
+            .btn-whats { flex: 1; justify-content: center; }
+        }
+
+        .toast {
+            position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+            background: #222; color: #fff; padding: 10px 18px; border-radius: 24px;
+            font-size: 0.9rem; opacity: 0; pointer-events: none;
+            transition: opacity 0.25s ease; box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+        }
+        .toast.show { opacity: 1; }
+
+        footer { text-align: center; margin-top: 22px; color: rgba(255,255,255,0.45); font-size: 0.78rem; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="topo">
+            <img class="logo" src="../imagens/logo-ribeiro.png" alt="Ribeiro"
+                 onerror="this.style.display='none'">
+            <h1>Enviar Catálogos</h1>
+            <p>Uso interno — Ribeiro Móveis</p>
+        </div>
+
+        <div class="instrucao">
+            <i class="fas fa-circle-info"></i>
+            <span>Toque em <b>Enviar</b> no catálogo desejado. O WhatsApp abre com a mensagem pronta — é só <b>escolher o cliente</b> e enviar.</span>
+        </div>
+
+        <div class="secao-label">Catálogos</div>
+        <div id="listaCatalogos"></div>
+
+        <div class="secao-label" style="margin-top:18px;">Loja completa</div>
+        <div id="listaLoja"></div>
+
+        <footer>Ribeiro Móveis e Colchões</footer>
+    </div>
+
+    <div class="toast" id="toast">Link copiado!</div>
+
+    <script>
+        // ============================================================
+        // CONFIGURAÇÃO — para adicionar um catálogo novo, basta acrescentar
+        // uma linha aqui (pasta = a pasta do catálogo dentro de /catalogos/).
+        // ============================================================
+        const CATALOGOS = [
+            { nome: 'Armários', desc: 'Fotos, cores e preços', icone: 'fa-box-archive', pasta: 'armarios/' },
+            { nome: 'Guarda-Roupas', desc: 'Fotos, cores e preços', icone: 'fa-door-closed', pasta: 'guarda-roupas/' }
+            // { nome: 'Racks', desc: 'Fotos, cores e preços', icone: 'fa-tv', pasta: 'racks/' },
+        ];
+
+        // Loja completa (site principal já publicado)
+        const LOJA = { nome: 'Loja completa', desc: 'Todos os móveis e colchões', icone: 'fa-store',
+                       url: 'https://ribeiro-moveis.vercel.app/' };
+
+        // Monta o link absoluto de um catálogo a partir do domínio atual
+        // (assim funciona em qualquer endereço onde for publicado).
+        function urlCatalogo(pasta) {
+            return location.origin + '/' + pasta;
+        }
+
+        function mensagemWhats(nome, url) {
+            const texto =
+                'Olá! Veja o catálogo de *' + nome + '* da Ribeiro Móveis e Colchões — ' +
+                'fotos, cores e preços:\n' + url + '\n\n Frete e montagem grátis!';
+            return 'https://wa.me/?text=' + encodeURIComponent(texto);
+        }
+
+        function copiar(url) {
+            navigator.clipboard.writeText(url).then(mostrarToast).catch(function() {
+                // fallback simples
+                const t = document.createElement('textarea');
+                t.value = url; document.body.appendChild(t); t.select();
+                document.execCommand('copy'); t.remove(); mostrarToast();
+            });
+        }
+
+        let toastTimer;
+        function mostrarToast() {
+            const el = document.getElementById('toast');
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function() { el.classList.remove('show'); }, 1800);
+        }
+
+        function criarItem(cfg, url) {
+            const div = document.createElement('div');
+            div.className = 'item';
+            div.innerHTML =
+                '<span class="ico"><i class="fas ' + cfg.icone + '"></i></span>' +
+                '<span class="nome"><b>' + cfg.nome + '</b><small>' + cfg.desc + '</small></span>' +
+                '<span class="acoes">' +
+                    '<a class="btn btn-whats" href="' + mensagemWhats(cfg.nome, url) + '" target="_blank" rel="noopener">' +
+                        '<i class="fab fa-whatsapp"></i> Enviar</a>' +
+                    '<button class="btn btn-icon" title="Ver catálogo" onclick="window.open(\'' + url + '\',\'_blank\')">' +
+                        '<i class="fas fa-eye"></i></button>' +
+                    '<button class="btn btn-icon" title="Copiar link" onclick="copiar(\'' + url + '\')">' +
+                        '<i class="fas fa-copy"></i></button>' +
+                '</span>';
+            return div;
+        }
+
+        // Renderiza catálogos
+        const listaCat = document.getElementById('listaCatalogos');
+        CATALOGOS.forEach(function(c) {
+            listaCat.appendChild(criarItem(c, urlCatalogo(c.pasta)));
+        });
+
+        // Renderiza loja completa
+        document.getElementById('listaLoja').appendChild(criarItem(LOJA, LOJA.url));
+    </script>
+</body>
+</html>
