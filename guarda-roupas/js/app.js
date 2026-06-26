@@ -287,11 +287,8 @@ function createCard(produto, idx) {
         });
     }
 
-    // Clicar na imagem abre o lightbox (tela cheia) na foto atual
-    card.querySelector('.produto-image').addEventListener('click', function() {
-        if (imagens.length === 0) return;
-        abrirLightbox(imagens, atual);
-    });
+    // (Zoom desativado: clicar na foto não abre mais em tela cheia, pra não
+    //  dar zoom sem querer. As setas continuam trocando as fotos.)
 
     return card;
 }
