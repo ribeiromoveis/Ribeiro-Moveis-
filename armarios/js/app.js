@@ -213,6 +213,8 @@ function createCard(produto, idx) {
 
     const imagens = (produto.imagens || []).filter(Boolean);
     const temVarias = imagens.length > 1;
+    // Pré-carrega as fotos pra troca ser instantânea (sem esperar baixar na hora)
+    if (temVarias) imagens.forEach(function(u) { const im = new Image(); im.src = u; });
     const svgPlaceholder = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='320'%3E%3Crect fill='%23f0ece6' width='400' height='320'/%3E%3Ctext fill='%23b0a89c' x='50%25' y='50%25' text-anchor='middle' font-family='sans-serif'%3ESem foto%3C/text%3E%3C/svg%3E";
     const primeira = imagens[0] || svgPlaceholder;
 
