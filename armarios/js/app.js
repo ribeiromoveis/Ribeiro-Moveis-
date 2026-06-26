@@ -156,7 +156,7 @@ async function carregarArmarios() {
         grid.innerHTML = `
             <div class="estado-vazio">
                 <div class="spinner"></div>
-                <p>Carregando armários...</p>
+                <p>Carregando armários de cozinha...</p>
             </div>`;
     }
 
@@ -194,7 +194,7 @@ function renderArmarios() {
         grid.innerHTML = `
             <div class="estado-vazio">
                 <i class="fas fa-box-open"></i>
-                <h3>Nenhum armário cadastrado</h3>
+                <h3>Nenhum armário de cozinha cadastrado</h3>
             </div>`;
         return;
     }
@@ -248,12 +248,12 @@ function createCard(produto, idx) {
 
     card.innerHTML = `
         <div class="produto-image" data-idx="${idx}">
-            <img class="card-img" src="${primeira}" alt="${produto.nome || 'Armário'}" loading="lazy" onerror="this.src='${svgPlaceholder}'">
+            <img class="card-img" src="${primeira}" alt="${produto.nome || 'Armário de Cozinha'}" loading="lazy" onerror="this.src='${svgPlaceholder}'">
             ${setas}
             ${dots}
         </div>
         <div class="produto-info">
-            <h3>${produto.nome || 'Armário'}</h3>
+            <h3>${produto.nome || 'Armário de Cozinha'}</h3>
             <p class="produto-price">R$ ${formatarPreco(produto.preco)}</p>
             <div class="produto-colors">${coresHtml}</div>
         </div>`;

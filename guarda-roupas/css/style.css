@@ -124,18 +124,14 @@ button { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: tra
     color: var(--branco);
     display: flex; align-items: center; justify-content: center;
     font-size: 0.9rem;
-    opacity: 0;
+    opacity: 0.9;
     transition: opacity 0.2s ease, background 0.2s ease;
 }
+/* Setas SEMPRE visíveis e clicáveis (no celular trocam a foto já no 1º toque). */
 .produto-image:hover .card-nav { opacity: 1; }
 .card-nav:hover { background: var(--vinho); }
 .card-nav.prev { left: 8px; }
 .card-nav.next { right: 8px; }
-
-/* Em telas de toque, deixa as setas sempre visíveis */
-@media (hover: none) {
-    .card-nav { opacity: 0.85; }
-}
 
 .card-contador {
     position: absolute;
@@ -176,6 +172,12 @@ button { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: tra
     color: var(--vinho);
     font-weight: 600;
     line-height: 1.3;
+    /* Reserva 2 linhas fixas pro nome -> o preço fica sempre na mesma altura */
+    min-height: 2.6em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 .produto-price {
     font-size: 1.45rem;

@@ -156,7 +156,7 @@ async function carregarArmarios() {
         grid.innerHTML = `
             <div class="estado-vazio">
                 <div class="spinner"></div>
-                <p>Carregando armários...</p>
+                <p>Carregando guarda-roupas...</p>
             </div>`;
     }
 
@@ -168,7 +168,7 @@ async function carregarArmarios() {
 
     if (error) {
         console.error('[Armários] ❌ Erro Supabase:', error);
-        mostrarErro('Erro ao carregar os armários. Verifique sua conexão.');
+        mostrarErro('Erro ao carregar os guarda-roupas. Verifique sua conexão.');
         return;
     }
 
@@ -248,12 +248,12 @@ function createCard(produto, idx) {
 
     card.innerHTML = `
         <div class="produto-image" data-idx="${idx}">
-            <img class="card-img" src="${primeira}" alt="${produto.nome || 'Armário'}" loading="lazy" onerror="this.src='${svgPlaceholder}'">
+            <img class="card-img" src="${primeira}" alt="${produto.nome || 'Guarda-Roupa'}" loading="lazy" onerror="this.src='${svgPlaceholder}'">
             ${setas}
             ${dots}
         </div>
         <div class="produto-info">
-            <h3>${produto.nome || 'Armário'}</h3>
+            <h3>${produto.nome || 'Guarda-Roupa'}</h3>
             <p class="produto-price">R$ ${formatarPreco(produto.preco)}</p>
             <div class="produto-colors">${coresHtml}</div>
         </div>`;
