@@ -113,12 +113,19 @@
             width: 42px; height: 42px; justify-content: center; font-size: 0.95rem;
         }
         .btn-icon:hover { background: rgba(255,255,255,0.22); }
+        /* Botão "Abrir" (dourado) — entra no catálogo pra escolher um por um */
+        .btn-abrir {
+            background: rgba(212,175,55,0.16); color: var(--dourado);
+            border: 1px solid rgba(212,175,55,0.5);
+            padding: 11px 16px; font-size: 0.92rem;
+        }
+        .btn-abrir:hover { background: rgba(212,175,55,0.26); }
 
         /* Em telas pequenas, empilha as ações pra não cortar */
         @media (max-width: 380px) {
             .item { flex-wrap: wrap; }
             .acoes { width: 100%; }
-            .btn-whats { flex: 1; justify-content: center; }
+            .btn-whats, .btn-abrir { flex: 1; justify-content: center; }
         }
 
         .toast {
@@ -143,8 +150,8 @@
 
         <div class="instrucao">
             <i class="fas fa-circle-info"></i>
-            <span>Toque em <b>Abrir</b> no catálogo → escolha o móvel → toque em <b>Enviar no WhatsApp</b>.
-            As <b>fotos</b> e o <b>preço</b> vão prontos: é só <b>escolher o cliente</b> e enviar.</span>
+            <span><b>Enviar</b> = manda o catálogo inteiro de uma vez.
+            <b>Abrir</b> = escolhe um móvel e envia só as fotos dele (preço e cor juntos).</span>
         </div>
 
         <div class="secao-label">Catálogos</div>
@@ -203,9 +210,11 @@
             toastTimer = setTimeout(function() { el.classList.remove('show'); }, 1800);
         }
 
-        // Item de CATÁLOGO: "Abrir" leva ao catálogo em modo vendedor (?v=1),
-        // onde ela escolhe o móvel e envia as fotos. "Copiar" copia o link
-        // público (sem ?v=1), caso ela queira mandar o catálogo inteiro.
+        // Item de CATÁLOGO com DOIS botões:
+        //  • "Enviar" (WhatsApp) → manda o catálogo inteiro de uma vez (mensagem
+        //    pronta com o link), sem precisar abrir.
+        //  • "Abrir" → entra no catálogo em modo vendedor (?v=1) pra escolher um
+        //    móvel e enviar as fotos dele, um por um.
         function criarItemCatalogo(cfg, urlPublica) {
             const urlVendedor = urlPublica + '?v=1';
             const div = document.createElement('div');
@@ -214,10 +223,10 @@
                 '<span class="ico"><i class="fas ' + cfg.icone + '"></i></span>' +
                 '<span class="nome"><b>' + cfg.nome + '</b><small>' + cfg.desc + '</small></span>' +
                 '<span class="acoes">' +
-                    '<a class="btn btn-whats" href="' + urlVendedor + '">' +
+                    '<a class="btn btn-whats" href="' + mensagemWhats(cfg.nome, urlPublica) + '" target="_blank" rel="noopener">' +
+                        '<i class="fab fa-whatsapp"></i> Enviar</a>' +
+                    '<a class="btn btn-abrir" href="' + urlVendedor + '">' +
                         '<i class="fas fa-images"></i> Abrir</a>' +
-                    '<button class="btn btn-icon" title="Copiar link do catálogo" onclick="copiar(\'' + urlPublica + '\')">' +
-                        '<i class="fas fa-copy"></i></button>' +
                 '</span>';
             return div;
         }

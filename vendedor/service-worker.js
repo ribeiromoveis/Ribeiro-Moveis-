@@ -6,7 +6,7 @@
 // Android instalar como app de verdade (e não só como atalho).
 // ============================================
 
-const CACHE = 'ribeiro-vendedor-v1';
+const CACHE = 'ribeiro-vendedor-v2';
 
 const ASSETS = [
     './',
