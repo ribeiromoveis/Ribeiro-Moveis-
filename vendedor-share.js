@@ -29,6 +29,7 @@
   var btn = null;              // o botão de enviar
   var produtoAtivo = null;     // o móvel aberto agora
   var filesPromise = null;     // as fotos sendo baixadas (Promise<File[]>)
+  var filesProntos = null;     // as fotos JÁ baixadas (File[]) — pro caminho rápido
 
   // ---- Estilo do botão (injetado aqui pra ficar autossuficiente) ----
   function injetarEstilo() {
@@ -122,6 +123,27 @@
   }
 
   // ---- Toque no botão: compartilha as fotos + mensagem ----
+  // Chama o compartilhar do celular. IMPORTANTE: precisa ser chamado o mais
+  // "colado" possível ao toque, senão o celular cancela sem avisar.
+  function compartilhar(files, msg) {
+    mostrarAviso('');
+    var dados = (files && files.length) ? { files: files, text: msg } : { text: msg };
+    var pr;
+    try {
+      pr = navigator.share(dados);
+    } catch (e) {
+      mostrarAviso('Não abriu o compartilhar: ' + (e && e.message ? e.message : e));
+      return;
+    }
+    if (pr && pr.then) {
+      pr.catch(function (err) {
+        // Cancelar a tela de compartilhar é normal — não mostra erro.
+        if (err && err.name === 'AbortError') return;
+        mostrarAviso('Não enviou (' + (err ? err.name : '?') + '). Toque de novo, por favor.');
+      });
+    }
+  }
+
   function aoClicarEnviar() {
     var p = produtoAtivo || window.currentProduto;
     if (!p) return;
@@ -129,71 +151,84 @@
     var msg = montarMensagem(p);
     mostrarAviso('');
 
-    // Sem suporte a compartilhar arquivos? Avisa (não cai em link).
-    if (!(navigator.canShare && navigator.share)) {
-      mostrarAviso('Este celular/navegador não permite enviar as fotos direto. ' +
-                   'Atualize o WhatsApp e o navegador (Chrome/Safari).');
+    // Celular/navegador sem o recurso de compartilhar (ex.: navegador do
+    // Instagram/Facebook). Avisa em vez de não fazer nada.
+    if (!navigator.share) {
+      mostrarAviso('Este navegador não tem o "compartilhar". Abra pelo Chrome (Android) ' +
+                   'ou Safari (iPhone) — não pelo navegador do Instagram/Facebook.');
       return;
     }
 
+    // CAMINHO RÁPIDO: as fotos já baixaram (pré-carregadas ao abrir o móvel).
+    // Compartilha AGORA, no mesmo toque — é isso que faz a tela abrir de fato.
+    if (filesProntos && filesProntos.length &&
+        navigator.canShare && navigator.canShare({ files: filesProntos })) {
+      compartilhar(filesProntos, msg);
+      return;
+    }
+
+    // Ainda baixando: espera e compartilha quando terminar (pode falhar em
+    // alguns iPhones por causa do tempo — por isso o pré-carregamento acima).
     btn.disabled = true;
     rotulo('Preparando fotos…');
-
-    // Se por algum motivo ainda não começou a baixar, começa agora.
     if (!filesPromise) filesPromise = prepararArquivos(p);
 
     filesPromise.then(function (files) {
       files = (files || []).filter(Boolean);
+      filesProntos = files;
+      resetBotao();
 
-      if (files.length && navigator.canShare({ files: files })) {
-        // O jeito certo: fotos de verdade + mensagem juntas.
-        return navigator.share({ files: files, text: msg });
+      if (files.length && navigator.canShare && navigator.canShare({ files: files })) {
+        compartilhar(files, msg);
+      } else {
+        // Celular não deixou anexar as fotos: manda ao menos a mensagem.
+        mostrarAviso('Não deu pra anexar as fotos neste celular — enviei a mensagem. ' +
+                     'Atualize o WhatsApp e o Chrome/Safari.');
+        compartilhar(null, msg);
       }
-      if (navigator.canShare({ text: msg })) {
-        // Plano B (celular não deixou anexar as fotos): manda ao menos a mensagem.
-        mostrarAviso('Não deu pra anexar as fotos neste celular — enviei só a mensagem.');
-        return navigator.share({ text: msg });
-      }
-      throw new Error('sem-suporte');
-    }).then(function () {
-      resetBotao();
     }).catch(function (err) {
-      // Cancelar a tela de compartilhar é normal — não é erro.
-      if (err && (err.name === 'AbortError' || err.name === 'NotAllowedError')) {
-        resetBotao();
-        return;
-      }
-      console.warn('[Vendedor] Falha ao enviar:', err);
+      console.warn('[Vendedor] Falha ao baixar as fotos:', err);
       resetBotao();
-      mostrarAviso('Não consegui preparar as fotos (verifique a internet e tente de novo).');
+      mostrarAviso('Não consegui baixar as fotos (' +
+                   (err && err.message ? err.message : err) + '). Confira a internet e tente de novo.');
     });
   }
 
-  // ---- Descobre quando o modal abre/fecha ----
-  function ligarObservador() {
-    var modal = document.getElementById('produtoModal');
-    if (!modal) return;
+  // ---- Quando um móvel abre no modal ----
+  // Guarda o móvel (o app.js não expõe isso globalmente, então capturamos
+  // aqui) e já começa a baixar as fotos por trás, pra que ao tocar em
+  // "Enviar" elas já estejam prontas e o compartilhar abra no mesmo toque.
+  function aoAbrirModal(produto) {
+    garantirBotao();
+    resetBotao();
+    produtoAtivo = produto || null;
+    filesProntos = null;
+    filesPromise = produtoAtivo ? prepararArquivos(produtoAtivo) : null;
+    if (filesPromise) {
+      filesPromise
+        .then(function (f) { filesProntos = (f || []).filter(Boolean); })
+        .catch(function () {}); // silencia até o clique
+    }
+  }
 
-    var obs = new MutationObserver(function () {
-      var aberto = modal.classList.contains('active');
-      if (aberto) {
-        garantirBotao();
-        resetBotao();
-        // Guarda o móvel atual e já começa a baixar as fotos por trás.
-        produtoAtivo = window.currentProduto || null;
-        filesPromise = produtoAtivo ? prepararArquivos(produtoAtivo) : null;
-        if (filesPromise) filesPromise.catch(function () {}); // silencia até o clique
-      } else {
-        produtoAtivo = null;
-        filesPromise = null;
-      }
-    });
-    obs.observe(modal, { attributes: true, attributeFilter: ['class'] });
+  // Embrulha a openModal do catálogo pra saber QUAL móvel foi aberto.
+  // (openModal é declarada como função no app.js, então dá pra embrulhar.)
+  function ligarNaAbertura() {
+    if (typeof window.openModal !== 'function') {
+      console.warn('[Vendedor] openModal não encontrada — botão não vai funcionar.');
+      return;
+    }
+    var original = window.openModal;
+    window.openModal = function (produto, index) {
+      var r = original.apply(this, arguments); // monta o modal primeiro
+      try { aoAbrirModal(produto); } catch (e) { console.warn('[Vendedor]', e); }
+      return r;
+    };
   }
 
   function iniciar() {
     injetarEstilo();
-    ligarObservador();
+    ligarNaAbertura();
     console.log('[Vendedor] Modo vendedor ligado — botão de enviar fotos ativo.');
   }
 
