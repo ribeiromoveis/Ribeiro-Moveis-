@@ -23,6 +23,8 @@ body {
     min-height: 100vh;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
+    /* Impede o "zoom sem querer" da página ao tocar/clicar várias vezes (dá só o clique). */
+    touch-action: manipulation;
 }
 
 img { max-width: 100%; height: auto; display: block; }
@@ -103,6 +105,7 @@ button { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: tra
     aspect-ratio: 4 / 3;
     background: #f3efe9;
     overflow: hidden;
+    cursor: zoom-in;
 }
 .produto-image .card-img {
     width: 100%;
@@ -241,59 +244,173 @@ button { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: tra
     font-weight: 700;
 }
 
-/* ---------- LIGHTBOX ---------- */
-.lightbox {
+/* ---------- MODAL DO PRODUTO (mesmo visual do site) ---------- */
+.modal {
     display: none;
     position: fixed;
-    inset: 0;
-    background: rgba(20, 6, 6, 0.92);
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(61, 15, 15, 0.95);
     z-index: 2000;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.modal.active { display: block; }
+.modal-content {
+    background: var(--branco);
+    max-width: 900px;
+    margin: 20px auto;
+    position: relative;
+    border: 3px solid var(--dourado);
+}
+.modal-close {
+    position: absolute;
+    top: 10px; right: 10px;
+    background: var(--dourado);
+    border: none;
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    color: var(--vinho);
+    font-size: 1.2rem;
+    cursor: pointer;
+    z-index: 10;
+    display: flex; align-items: center; justify-content: center;
+}
+.modal-body { display: grid; grid-template-columns: 1fr 1fr; }
+.modal-gallery {
+    background: var(--creme);
+    padding: 25px;
+}
+.gallery-main {
+    position: relative;
+    height: 300px;
+    display: flex;
     align-items: center;
     justify-content: center;
-    padding: 30px;
+    background: white;
 }
-.lightbox.active { display: flex; }
-.lightbox img {
-    max-width: 92vw;
-    max-height: 88vh;
-    border-radius: 8px;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+.gallery-main img {
+    max-width: 100%;
+    max-height: 100%;
     object-fit: contain;
 }
-.lightbox-close {
-    position: absolute;
-    top: 18px; right: 22px;
-    width: 46px; height: 46px;
-    border-radius: 50%;
-    background: rgba(255,255,255,0.12);
-    color: var(--branco);
-    font-size: 1.3rem;
-    display: flex; align-items: center; justify-content: center;
-    transition: background 0.2s ease;
-}
-.lightbox-close:hover { background: rgba(255,255,255,0.25); }
-.lightbox-nav {
+.gallery-nav {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    width: 52px; height: 52px;
+    background: var(--vinho);
+    color: var(--dourado);
+    border: 2px solid var(--dourado);
+    width: 40px; height: 40px;
     border-radius: 50%;
-    background: rgba(255,255,255,0.12);
-    color: var(--branco);
-    font-size: 1.3rem;
+    cursor: pointer;
+    font-size: 1rem;
     display: flex; align-items: center; justify-content: center;
-    transition: background 0.2s ease;
 }
-.lightbox-nav:hover { background: rgba(212,175,55,0.85); color: var(--vinho-escuro); }
-.lightbox-nav.prev { left: 16px; }
-.lightbox-nav.next { right: 16px; }
-.lightbox-contador {
-    position: absolute;
-    bottom: 22px; left: 0; right: 0;
-    text-align: center;
-    color: rgba(255,255,255,0.85);
+.gallery-nav.prev { left: 10px; }
+.gallery-nav.next { right: 10px; }
+.gallery-thumbs {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 15px;
+    flex-wrap: wrap;
+}
+.gallery-thumbs img {
+    width: 60px; height: 60px;
+    object-fit: cover;
+    cursor: pointer;
+    border: 2px solid transparent;
+}
+.gallery-thumbs img.active { border-color: var(--dourado); }
+.modal-info { padding: 25px; }
+.modal-info h2 {
+    font-family: 'Playfair Display', serif;
+    color: var(--vinho);
+    font-size: 1.4rem;
+    margin-bottom: 10px;
+}
+.gold-line-small {
+    width: 40px; height: 3px;
+    background: var(--dourado);
+    margin-bottom: 15px;
+}
+.modal-price {
+    font-size: 1.6rem;
+    color: var(--dourado);
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+.dimensoes-compactas {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    border: 2px solid var(--dourado);
+}
+.dimensoes-compactas h4 {
+    color: var(--vinho);
+    margin-bottom: 10px;
+    font-family: 'Playfair Display', serif;
     font-size: 0.9rem;
-    letter-spacing: 1px;
+}
+.dimensoes-row {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+.dimensao-item-compacta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 100px;
+}
+.dimensao-item-compacta i { color: var(--dourado); font-size: 0.9rem; }
+.dimensao-item-compacta .label { font-weight: bold; color: var(--vinho); font-size: 0.8rem; }
+.modal-section { margin-bottom: 5px; }
+.modal-section h4 {
+    color: var(--vinho);
+    margin-bottom: 10px;
+    font-family: 'Playfair Display', serif;
+    font-size: 0.9rem;
+}
+.color-options {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.color-option {
+    padding: 8px 14px;
+    border: 2px solid var(--vinho);
+    background: transparent;
+    color: var(--vinho);
+    cursor: default;
+    font-size: 0.85rem;
+    transition: all 0.3s;
+}
+
+/* Responsivo do modal (igual o do site) */
+@media (max-width: 768px) {
+    .modal { padding: 0; background: rgba(61, 15, 15, 1); }
+    .modal-content {
+        margin: 0;
+        min-height: 100vh;
+        border: none;
+        border-top: 3px solid var(--dourado);
+        border-bottom: 3px solid var(--dourado);
+    }
+    .modal-body { grid-template-columns: 1fr; }
+    .modal-gallery { padding: 15px; padding-top: 60px; }
+    .gallery-main { height: 250px; }
+    .modal-info { padding: 20px; padding-bottom: 40px; }
+    .dimensoes-row { flex-direction: column; gap: 8px; }
+    .dimensao-item-compacta { min-width: 100%; padding: 5px 0; }
+}
+@media (min-width: 769px) {
+    .dimensoes-row { display: flex; gap: 10px; flex-wrap: nowrap; }
+    .dimensao-item-compacta { min-width: auto; flex: 1; white-space: nowrap; }
+    .dimensao-item-compacta .valor { font-size: 0.85rem; }
 }
 
 /* ---------- FOOTER ---------- */

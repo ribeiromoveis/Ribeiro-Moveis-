@@ -8,9 +8,9 @@
 
 let armarios = [];
 
-// Lightbox (fotos em tela cheia)
-let lbFotos = [];
-let lbIndex = 0;
+// Modal do produto (foto + preço, medidas e cores)
+let currentProduto = null;
+let currentImageIndex = 0;
 
 // ============================================
 // BANCO DE DADOS DE CORES (movelaria)
@@ -138,12 +138,12 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     carregarArmarios();
 
-    // Teclado no lightbox
+    // Teclado no modal
     document.addEventListener('keydown', function(e) {
-        if (!document.getElementById('lightbox').classList.contains('active')) return;
-        if (e.key === 'Escape') fecharLightbox();
-        if (e.key === 'ArrowLeft') lightboxNav(-1);
-        if (e.key === 'ArrowRight') lightboxNav(1);
+        if (!document.getElementById('produtoModal').classList.contains('active')) return;
+        if (e.key === 'Escape') closeModal();
+        if (e.key === 'ArrowLeft') changeImage(-1);
+        if (e.key === 'ArrowRight') changeImage(1);
     });
 });
 
@@ -287,47 +287,118 @@ function createCard(produto, idx) {
         });
     }
 
-    // (Zoom desativado: clicar na foto não abre mais em tela cheia, pra não
-    //  dar zoom sem querer. As setas continuam trocando as fotos.)
+    // Clicar na foto abre o modal (foto + preço, medidas e cores).
+    // As setas/bolinhas usam stopPropagation, então só trocam a foto.
+    card.querySelector('.produto-image').addEventListener('click', function() {
+        openModal(produto, atual);
+    });
 
     return card;
 }
 
 // ============================================
-// LIGHTBOX (só as fotos, em tela cheia)
+// MODAL DO PRODUTO (mesmo visual do site)
+// Mostra: foto, preço, medidas e cores.
 // ============================================
-function abrirLightbox(fotos, index) {
-    lbFotos = fotos;
-    lbIndex = index || 0;
-    atualizarLightbox();
-    const lb = document.getElementById('lightbox');
-    lb.classList.add('active');
+function openModal(produto, index) {
+    currentProduto = produto;
+    currentImageIndex = index || 0;
+
+    // Pré-carrega as fotos pra troca ser instantânea
+    (produto.imagens || []).forEach(function(u) { if (u) { const im = new Image(); im.src = u; } });
+
+    document.getElementById('modalTitle').textContent = produto.nome || 'Armário de Cozinha';
+    document.getElementById('modalPrice').textContent = 'R$ ' + formatarPreco(produto.preco);
+
+    // Medidas
+    const dims = parseDimensoes(produto.dimensoes);
+    document.getElementById('dimLargura').textContent = dims.largura || '-';
+    document.getElementById('dimAltura').textContent = dims.altura || '-';
+    document.getElementById('dimProfundidade').textContent = dims.profundidade || '-';
+    // Esconde o bloco de dimensões se o produto não tiver nenhuma medida
+    const blocoDim = document.getElementById('modalDimensoes');
+    if (blocoDim) blocoDim.style.display = (dims.largura || dims.altura || dims.profundidade) ? '' : 'none';
+
+    // Cores (só informativas)
+    const coresContainer = document.getElementById('colorOptions');
+    const cores = produto.cores || [];
+    if (cores.length > 0) {
+        coresContainer.innerHTML = cores.map(function(cor) {
+            const corObj = getColorCode(cor);
+            let style;
+            if (corObj.tipo === 'gradiente') {
+                style = getColorStyle(corObj);
+            } else {
+                style = 'background-color: ' + corObj.cor + '; color: ' + (isLightColor(corObj.cor) ? '#333' : '#fff') + ';';
+            }
+            return '<span class="color-option" style="' + style + '">' + cor + '</span>';
+        }).join('');
+    } else {
+        coresContainer.innerHTML = '<span class="color-option">Cor sob consulta</span>';
+    }
+
+    updateGallery();
+    document.getElementById('produtoModal').classList.add('active');
     document.body.style.overflow = 'hidden';
 }
 
-function atualizarLightbox() {
-    document.getElementById('lightboxImg').src = lbFotos[lbIndex] || '';
-    const cont = document.getElementById('lightboxContador');
-    cont.textContent = lbFotos.length > 1 ? `${lbIndex + 1} / ${lbFotos.length}` : '';
-    // Esconde as setas quando só tem 1 foto
-    const mostrarSetas = lbFotos.length > 1;
-    document.querySelectorAll('.lightbox-nav').forEach(b => b.style.display = mostrarSetas ? '' : 'none');
-}
-
-function lightboxNav(dir) {
-    if (lbFotos.length === 0) return;
-    lbIndex = (lbIndex + dir + lbFotos.length) % lbFotos.length;
-    atualizarLightbox();
-}
-
-function fecharLightbox() {
-    document.getElementById('lightbox').classList.remove('active');
+function closeModal() {
+    document.getElementById('produtoModal').classList.remove('active');
     document.body.style.overflow = '';
+    currentProduto = null;
 }
 
-// Fechar lightbox ao clicar no fundo (fora da imagem/setas)
-document.getElementById('lightbox').addEventListener('click', function(e) {
-    if (e.target === this) fecharLightbox();
+function updateGallery() {
+    if (!currentProduto) return;
+    const imagens = (currentProduto.imagens || []).filter(Boolean);
+    const svgPlaceholder = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='320'%3E%3Crect fill='%23f0ece6' width='400' height='320'/%3E%3Ctext fill='%23b0a89c' x='50%25' y='50%25' text-anchor='middle' font-family='sans-serif'%3ESem foto%3C/text%3E%3C/svg%3E";
+    document.getElementById('modalMainImage').src = imagens[currentImageIndex] || svgPlaceholder;
+
+    // Esconde as setas quando só tem 1 foto
+    const temVarias = imagens.length > 1;
+    document.querySelectorAll('.gallery-nav').forEach(b => b.style.display = temVarias ? '' : 'none');
+
+    // Miniaturas
+    document.getElementById('galleryThumbs').innerHTML = imagens.map(function(img, idx) {
+        return '<img src="' + img + '" class="' + (idx === currentImageIndex ? 'active' : '') + '" onclick="setImage(' + idx + ')" alt="Miniatura">';
+    }).join('');
+}
+
+function changeImage(direction) {
+    if (!currentProduto) return;
+    const imagens = (currentProduto.imagens || []).filter(Boolean);
+    if (imagens.length === 0) return;
+    currentImageIndex = (currentImageIndex + direction + imagens.length) % imagens.length;
+    updateGallery();
+}
+
+function setImage(index) {
+    currentImageIndex = index;
+    updateGallery();
+}
+
+function parseDimensoes(dimensoesStr) {
+    const dims = { largura: '', altura: '', profundidade: '' };
+    if (!dimensoesStr) return dims;
+    const partes = dimensoesStr.split(' x ');
+    if (partes.length >= 1) dims.largura = partes[0].trim();
+    if (partes.length >= 2) dims.altura = partes[1].trim();
+    if (partes.length >= 3) dims.profundidade = partes[2].trim();
+    return dims;
+}
+
+function isLightColor(hexColor) {
+    const hex = (hexColor || '#cccccc').replace('#', '');
+    const r = parseInt(hex.substr(0, 2), 16);
+    const g = parseInt(hex.substr(2, 2), 16);
+    const b = parseInt(hex.substr(4, 2), 16);
+    const brightness = ((r * 299) + (g * 587) + (b * 114)) / 1000;
+    return brightness > 155;
+}
+
+// Fechar modal ao clicar no fundo (fora do conteúdo)
+document.getElementById('produtoModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
 });
 
 // ============================================
