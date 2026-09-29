@@ -369,7 +369,7 @@ function createCard(produto, idx) {
 
     card.innerHTML = `
         <div class="produto-image" data-idx="${idx}">
-            <img class="card-img" src="${primeira}" alt="${produto.nome || 'Móvel'}" loading="lazy" onerror="this.src='${svgPlaceholder}'">
+            <img class="card-img" src="${primeira}" alt="${produto.nome || 'Móvel'}" loading="lazy">
             ${setas}
             ${dots}
         </div>
@@ -382,6 +382,11 @@ function createCard(produto, idx) {
     // ---- Carrossel interno do card ----
     let atual = 0;
     const imgEl = card.querySelector('.card-img');
+    // Foto quebrada → mostra "Sem foto" (feito aqui e não no onerror do HTML,
+    // porque as aspas do SVG quebravam o atributo)
+    imgEl.addEventListener('error', function() {
+        if (imgEl.src !== svgPlaceholder) imgEl.src = svgPlaceholder;
+    });
     const contador = card.querySelector('.card-contador');
     const dotEls = card.querySelectorAll('.card-dot');
 
