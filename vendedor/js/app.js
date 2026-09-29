@@ -1,12 +1,30 @@
 // ============================================
-// RIBEIRO MÓVEIS - CATÁLOGO DE ARMÁRIOS (app.js)
+// RIBEIRO MÓVEIS - APP DA VENDEDORA (app.js)
 // ============================================
-// Vitrine simples: mostra SÓ os guarda-roupas (subcategoria = "Guarda-Roupa"),
-// exibindo apenas FOTOS, CORES e PREÇO. Sem botões de contato.
+// Mostra TODOS os móveis do site (mesmo banco), com filtros por
+// ambiente e tipo + busca. Tocar num móvel abre o modal com o botão
+// "Enviar no WhatsApp" (vendedor-share.js), que manda as FOTOS de verdade.
+// Os filtros são montados a partir do próprio banco: produto novo com
+// tipo novo aparece no filtro sozinho, sem editar nada aqui.
 // A conexão com o Supabase fica em supabase-config.js
 // ============================================
 
-let armarios = [];
+let todosProdutos = [];   // tudo que veio do banco
+let armarios = [];        // o que está na tela agora (depois dos filtros)
+
+// Filtros ativos
+let filtroAmbiente = 'todos';
+let filtroSub = '';
+let filtroBusca = '';
+
+// Nome bonito + ícone de cada ambiente (mesmos do site)
+const AMBIENTES = {
+    dormitorio:   { nome: 'Dormitório',   icone: 'fa-bed' },
+    cozinha:      { nome: 'Cozinha',      icone: 'fa-utensils' },
+    sala:         { nome: 'Sala',         icone: 'fa-couch' },
+    colchoes:     { nome: 'Colchões',     icone: 'fa-mattress-pillow' },
+    complementos: { nome: 'Complementos', icone: 'fa-puzzle-piece' }
+};
 
 // Modal do produto (foto + preço, medidas e cores)
 let currentProduto = null;
@@ -129,13 +147,14 @@ function getColorStyle(corObj) {
 // INICIALIZAÇÃO
 // ============================================
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('[Armários] 🚀 Iniciando catálogo de armários...');
+    console.log('[Vendedor] 🚀 Iniciando app da vendedora...');
 
     if (typeof sb === 'undefined' || !sb) {
-        console.error('[Armários] ❌ Supabase não inicializado (supabase-config.js)');
+        console.error('[Vendedor] ❌ Supabase não inicializado (supabase-config.js)');
         mostrarErro('Erro ao conectar com o banco de dados');
         return;
     }
+    ligarBusca();
     carregarArmarios();
 
     // Teclado no modal
@@ -148,7 +167,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // ============================================
-// CARREGAR ARMÁRIOS
+// CARREGAR TODOS OS PRODUTOS
 // ============================================
 async function carregarArmarios() {
     const grid = document.getElementById('produtosGrid');
@@ -156,31 +175,132 @@ async function carregarArmarios() {
         grid.innerHTML = `
             <div class="estado-vazio">
                 <div class="spinner"></div>
-                <p>Carregando armários de cozinha...</p>
+                <p>Carregando móveis...</p>
             </div>`;
     }
 
     const { data, error } = await sb
         .from('produtos')
         .select('*')
-        .eq('subcategoria', 'Armário')
         .order('ordem', { ascending: true });
 
     if (error) {
-        console.error('[Armários] ❌ Erro Supabase:', error);
-        mostrarErro('Erro ao carregar os armários. Verifique sua conexão.');
+        console.error('[Vendedor] ❌ Erro Supabase:', error);
+        mostrarErro('Erro ao carregar os móveis. Verifique sua conexão.');
         return;
     }
 
-    armarios = (data || []).map(function(p) {
+    todosProdutos = (data || []).map(function(p) {
         return Object.assign({}, p, {
             ordem: (p.ordem !== undefined && p.ordem !== null) ? parseInt(p.ordem) : 999999
         });
     });
-    armarios.sort((a, b) => a.ordem - b.ordem);
+    todosProdutos.sort((a, b) => a.ordem - b.ordem);
 
-    console.log('[Armários] 📥 Armários carregados:', armarios.length);
+    console.log('[Vendedor] 📥 Produtos carregados:', todosProdutos.length);
+    montarFiltroAmbientes();
+    aplicarFiltros();
+}
+
+// ============================================
+// FILTROS (ambiente → tipo) + BUSCA
+// ============================================
+function semAcento(txt) {
+    return (txt || '').toString().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+}
+
+function nomeAmbiente(id) {
+    return (AMBIENTES[id] && AMBIENTES[id].nome) || (id ? id.charAt(0).toUpperCase() + id.slice(1) : 'Outros');
+}
+
+function chip(texto, ativo, onClick, icone, qtd) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'filtro-chip' + (ativo ? ' ativo' : '');
+    b.innerHTML = (icone ? '<i class="fas ' + icone + '"></i> ' : '') + texto +
+                  (qtd !== undefined ? ' <small>' + qtd + '</small>' : '');
+    b.addEventListener('click', onClick);
+    return b;
+}
+
+// Linha 1: ambientes (só os que têm produto), na ordem do site
+function montarFiltroAmbientes() {
+    const box = document.getElementById('filtroAmbientes');
+    if (!box) return;
+    const contagem = {};
+    todosProdutos.forEach(function(p) {
+        const a = p.ambiente || '';
+        contagem[a] = (contagem[a] || 0) + 1;
+    });
+    const ordemSite = Object.keys(AMBIENTES);
+    const ids = Object.keys(contagem).sort(function(a, b) {
+        const ia = ordemSite.indexOf(a), ib = ordemSite.indexOf(b);
+        return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+    });
+
+    box.innerHTML = '';
+    box.appendChild(chip('Todos', filtroAmbiente === 'todos', function() {
+        filtroAmbiente = 'todos'; filtroSub = ''; montarFiltroAmbientes(); aplicarFiltros();
+    }, 'fa-border-all', todosProdutos.length));
+    ids.forEach(function(id) {
+        const ic = AMBIENTES[id] ? AMBIENTES[id].icone : 'fa-tag';
+        box.appendChild(chip(nomeAmbiente(id), filtroAmbiente === id, function() {
+            filtroAmbiente = id; filtroSub = ''; montarFiltroAmbientes(); aplicarFiltros();
+        }, ic, contagem[id]));
+    });
+    montarFiltroSub();
+}
+
+// Linha 2: tipos (subcategorias) do ambiente escolhido
+function montarFiltroSub() {
+    const box = document.getElementById('filtroSub');
+    if (!box) return;
+    box.innerHTML = '';
+    if (filtroAmbiente === 'todos') { box.style.display = 'none'; return; }
+
+    const contagem = {};
+    todosProdutos.forEach(function(p) {
+        if ((p.ambiente || '') !== filtroAmbiente || !p.subcategoria) return;
+        contagem[p.subcategoria] = (contagem[p.subcategoria] || 0) + 1;
+    });
+    const subs = Object.keys(contagem).sort(function(a, b) { return a.localeCompare(b, 'pt-BR'); });
+    if (subs.length === 0) { box.style.display = 'none'; return; }
+
+    box.style.display = '';
+    box.appendChild(chip('Todos os tipos', !filtroSub, function() {
+        filtroSub = ''; montarFiltroSub(); aplicarFiltros();
+    }));
+    subs.forEach(function(s) {
+        box.appendChild(chip(s, filtroSub === s, function() {
+            filtroSub = s; montarFiltroSub(); aplicarFiltros();
+        }, null, contagem[s]));
+    });
+}
+
+function aplicarFiltros() {
+    const busca = semAcento(filtroBusca).trim();
+    armarios = todosProdutos.filter(function(p) {
+        if (filtroAmbiente !== 'todos' && (p.ambiente || '') !== filtroAmbiente) return false;
+        if (filtroSub && p.subcategoria !== filtroSub) return false;
+        if (busca) {
+            const alvo = semAcento([p.nome, p.codigo, p.subcategoria, (p.cores || []).join(' ')].join(' '));
+            if (!busca.split(/\s+/).every(function(t) { return alvo.includes(t); })) return false;
+        }
+        return true;
+    });
+    const cont = document.getElementById('contador');
+    if (cont) cont.textContent = armarios.length + (armarios.length === 1 ? ' móvel' : ' móveis');
     renderArmarios();
+}
+
+function ligarBusca() {
+    const input = document.getElementById('busca');
+    if (!input) return;
+    let t;
+    input.addEventListener('input', function() {
+        clearTimeout(t);
+        t = setTimeout(function() { filtroBusca = input.value; aplicarFiltros(); }, 150);
+    });
 }
 
 // ============================================
@@ -194,7 +314,8 @@ function renderArmarios() {
         grid.innerHTML = `
             <div class="estado-vazio">
                 <i class="fas fa-box-open"></i>
-                <h3>Nenhum armário de cozinha cadastrado</h3>
+                <h3>Nenhum móvel encontrado</h3>
+                <p>Troque o filtro ou apague a busca.</p>
             </div>`;
         return;
     }
@@ -213,8 +334,6 @@ function createCard(produto, idx) {
 
     const imagens = (produto.imagens || []).filter(Boolean);
     const temVarias = imagens.length > 1;
-    // Pré-carrega as fotos pra troca ser instantânea (sem esperar baixar na hora)
-    if (temVarias) imagens.forEach(function(u) { const im = new Image(); im.src = u; });
     const svgPlaceholder = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='320'%3E%3Crect fill='%23f0ece6' width='400' height='320'/%3E%3Ctext fill='%23b0a89c' x='50%25' y='50%25' text-anchor='middle' font-family='sans-serif'%3ESem foto%3C/text%3E%3C/svg%3E";
     const primeira = imagens[0] || svgPlaceholder;
 
@@ -250,12 +369,12 @@ function createCard(produto, idx) {
 
     card.innerHTML = `
         <div class="produto-image" data-idx="${idx}">
-            <img class="card-img" src="${primeira}" alt="${produto.nome || 'Armário de Cozinha'}" loading="lazy" onerror="this.src='${svgPlaceholder}'">
+            <img class="card-img" src="${primeira}" alt="${produto.nome || 'Móvel'}" loading="lazy" onerror="this.src='${svgPlaceholder}'">
             ${setas}
             ${dots}
         </div>
         <div class="produto-info">
-            <h3>${produto.nome || 'Armário de Cozinha'}</h3>
+            <h3>${produto.nome || 'Móvel'}</h3>
             <p class="produto-price">R$ ${formatarPreco(produto.preco)}</p>
             <div class="produto-colors">${coresHtml}</div>
         </div>`;
@@ -307,7 +426,7 @@ function openModal(produto, index) {
     // Pré-carrega as fotos pra troca ser instantânea
     (produto.imagens || []).forEach(function(u) { if (u) { const im = new Image(); im.src = u; } });
 
-    document.getElementById('modalTitle').textContent = produto.nome || 'Armário de Cozinha';
+    document.getElementById('modalTitle').textContent = produto.nome || 'Móvel';
     document.getElementById('modalPrice').textContent = 'R$ ' + formatarPreco(produto.preco);
 
     // Medidas
@@ -422,4 +541,4 @@ function mostrarErro(mensagem) {
     }
 }
 
-console.log('[Armários] ✅ app.js carregado');
+console.log('[Vendedor] ✅ app.js carregado');

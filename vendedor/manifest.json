@@ -1,7 +1,7 @@
 {
-  "name": "Enviar Catálogos - Ribeiro",
-  "short_name": "Catálogos Ribeiro",
-  "description": "App interno para enviar os catálogos da Ribeiro Móveis e Colchões pelo WhatsApp.",
+  "name": "Enviar Fotos - Ribeiro",
+  "short_name": "Fotos Ribeiro",
+  "description": "App interno para enviar as fotos dos móveis da Ribeiro Móveis e Colchões pelo WhatsApp.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

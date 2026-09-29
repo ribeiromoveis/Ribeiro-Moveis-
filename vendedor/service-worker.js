@@ -6,7 +6,7 @@
 // Android instalar como app de verdade (e não só como atalho).
 // ============================================
 
-const CACHE = 'ribeiro-vendedor-v2';
+const CACHE = 'ribeiro-vendedor-v3';
 
 const ASSETS = [
     './',
@@ -35,23 +35,24 @@ self.addEventListener('activate', function(event) {
     );
 });
 
-// Estratégia: cache primeiro para arquivos do próprio app;
-// outros domínios (Google Fonts, Font Awesome, WhatsApp) vão direto pra rede.
+// Estratégia: REDE primeiro (sempre pega a versão nova do app e os preços
+// atualizados); se estiver sem internet, usa o que ficou guardado.
+// Outros domínios (Supabase, fontes, ícones) vão direto pra rede.
 self.addEventListener('fetch', function(event) {
     const req = event.request;
     if (req.method !== 'GET') return;
 
     const url = new URL(req.url);
-    if (url.origin !== self.location.origin) return; // deixa as CDNs passarem
+    if (url.origin !== self.location.origin) return;
 
     event.respondWith(
-        caches.match(req).then(function(cached) {
-            return cached || fetch(req).then(function(resp) {
-                const copy = resp.clone();
-                caches.open(CACHE).then(function(c) { c.put(req, copy); }).catch(function() {});
-                return resp;
-            }).catch(function() {
-                return caches.match('./index.html');
+        fetch(req).then(function(resp) {
+            const copy = resp.clone();
+            caches.open(CACHE).then(function(c) { c.put(req, copy); }).catch(function() {});
+            return resp;
+        }).catch(function() {
+            return caches.match(req).then(function(cached) {
+                return cached || caches.match('./index.html');
             });
         })
     );

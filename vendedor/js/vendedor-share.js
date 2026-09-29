@@ -1,10 +1,7 @@
 // ============================================================
-// RIBEIRO MÓVEIS — MODO VENDEDOR (enviar fotos no WhatsApp)
+// RIBEIRO MÓVEIS — ENVIAR FOTOS NO WHATSAPP (app da vendedora)
 // ============================================================
-// Script COMPARTILHADO por todos os catálogos (armarios/, guarda-roupas/, ...).
-// Só liga quando a URL tem "?v=1" (modo vendedor). O link público do
-// cliente (bio do Instagram) NÃO tem esse parâmetro, então ele nunca vê
-// o botão — continua sendo a vitrine pura de foto/cor/preço.
+// Usado só pelo app interno da vendedora (/vendedor/). Sempre ligado.
 //
 // O que faz no modo vendedor:
 //   1. Coloca um botão "Enviar no WhatsApp" dentro do modal do móvel.
@@ -14,17 +11,13 @@
 //      escolhe o cliente no WhatsApp e envia — as fotos chegam como foto,
 //      não como link.
 //
-// Depende de coisas que já existem no app.js de cada catálogo:
+// Depende de coisas que já existem no app.js:
 //   - window.currentProduto  (o móvel aberto no modal)
 //   - window.formatarPreco   (formata o preço em R$)
 //   - #produtoModal / .modal-info  (o modal e onde o botão entra)
 // ============================================================
 (function () {
   'use strict';
-
-  // Só age no modo vendedor (?v=1). Fora disso, não faz absolutamente nada.
-  var MODO_VENDEDOR = new URLSearchParams(location.search).get('v') === '1';
-  if (!MODO_VENDEDOR) return;
 
   var btn = null;              // o botão de enviar
   var produtoAtivo = null;     // o móvel aberto agora
